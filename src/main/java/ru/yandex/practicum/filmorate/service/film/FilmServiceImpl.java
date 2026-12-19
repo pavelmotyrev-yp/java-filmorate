@@ -9,8 +9,8 @@ import ru.yandex.practicum.filmorate.dto.film.NewFilmDto;
 import ru.yandex.practicum.filmorate.dto.film.UpdateFilmDto;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.repository.UserStorage;
 import ru.yandex.practicum.filmorate.repository.film.FilmStorage;
-import ru.yandex.practicum.filmorate.repository.user.UserStorage;
 
 import java.util.Collection;
 import java.util.List;
