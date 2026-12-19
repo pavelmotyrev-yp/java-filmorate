@@ -7,7 +7,6 @@ import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.repository.BaseRepository;
 import ru.yandex.practicum.filmorate.repository.UserStorage;
 
-import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -41,7 +40,6 @@ public class UserDbStorage extends BaseRepository<User> implements UserStorage {
     private static final String ADD_FRIEND_QUERY = "INSERT INTO user_friends (user_id, friend_id) VALUES (?, ?);";
     private static final String CREATE_USER_QUERY = "INSERT INTO users (email, login, name, birthday) VALUES (?, ?, ?, ?)";
     private static final String UPDATE_USER_QUERY = "UPDATE users SET email = ?, login = ?, name = ?, birthday = ? WHERE id = ?";
-    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     public UserDbStorage(JdbcTemplate jdbcTemplate, UserRowMapper rowMapper) {
         super(jdbcTemplate, rowMapper);
@@ -49,16 +47,14 @@ public class UserDbStorage extends BaseRepository<User> implements UserStorage {
 
     @Override
     public User create(User user) {
-        Long id = createObject(CREATE_USER_QUERY, user.getEmail(), user.getLogin(),
-                user.getName(), user.getBirthday().format(formatter));
+        Long id = createObject(CREATE_USER_QUERY, user.getEmail(), user.getLogin(), user.getName(), user.getBirthday());
         user.setId(id);
         return user;
     }
 
     @Override
     public User update(long id, User user) {
-        updateObject(UPDATE_USER_QUERY, user.getEmail(), user.getLogin(), user.getName(),
-                user.getBirthday().format(formatter), String.valueOf(id));
+        updateObject(UPDATE_USER_QUERY, user.getEmail(), user.getLogin(), user.getName(), user.getBirthday(), id);
         return user;
     }
 
@@ -79,21 +75,21 @@ public class UserDbStorage extends BaseRepository<User> implements UserStorage {
 
     @Override
     public void addFriend(long userId, long friendId) {
-        updateObject(ADD_FRIEND_QUERY, String.valueOf(userId), String.valueOf(friendId));
+        updateObject(ADD_FRIEND_QUERY, userId, friendId);
     }
 
     @Override
     public void removeFriend(long userId, long friendId) {
-        updateObject(REMOVE_FRIEND_QUERY, String.valueOf(userId), String.valueOf(friendId));
+        updateObject(REMOVE_FRIEND_QUERY, userId, friendId);
     }
 
     @Override
     public List<User> getCommonFriend(long userId, long friendId) {
-        return getObjects(GET_COMMON_FRIENDS_QUERY, String.valueOf(userId), String.valueOf(friendId));
+        return getObjects(GET_COMMON_FRIENDS_QUERY, userId, friendId);
     }
 
     @Override
     public List<User> getUserFriends(long id) {
-        return getObjects(GET_USER_FRIENDS_QUERY, String.valueOf(id));
+        return getObjects(GET_USER_FRIENDS_QUERY, id);
     }
 }

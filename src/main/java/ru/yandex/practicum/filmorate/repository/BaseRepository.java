@@ -22,12 +22,12 @@ public class BaseRepository<T> {
         this.rowMapper = rowMapper;
     }
 
-    protected long createObject(String query, String... args) {
+    protected long createObject(String query, Object... args) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
             for (int i = 0; i < args.length; i++) {
-                ps.setString(i + 1, args[i]);
+                ps.setObject(i + 1, args[i]);
             }
             return ps;
         }, keyHolder);
@@ -37,7 +37,7 @@ public class BaseRepository<T> {
         return keyHolder.getKey().longValue();
     }
 
-    protected void updateObject(String query, String... args) {
+    protected void updateObject(String query, Object... args) {
         jdbcTemplate.update(query, args);
     }
 
@@ -50,7 +50,7 @@ public class BaseRepository<T> {
         }
     }
 
-    protected List<T> getObjects(String query, String... args) {
+    protected List<T> getObjects(String query, Object... args) {
         return jdbcTemplate.query(query, rowMapper, args);
     }
 
