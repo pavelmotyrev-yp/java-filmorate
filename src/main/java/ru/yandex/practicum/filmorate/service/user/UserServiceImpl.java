@@ -9,7 +9,7 @@ import ru.yandex.practicum.filmorate.dto.user.UserMapper;
 import ru.yandex.practicum.filmorate.dto.user.UserResponseDto;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.User;
-import ru.yandex.practicum.filmorate.repository.UserStorage;
+import ru.yandex.practicum.filmorate.repository.user.UserStorage;
 
 import java.util.Collection;
 import java.util.List;

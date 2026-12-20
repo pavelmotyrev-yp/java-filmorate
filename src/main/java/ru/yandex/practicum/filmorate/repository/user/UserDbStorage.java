@@ -5,7 +5,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.repository.BaseRepository;
-import ru.yandex.practicum.filmorate.repository.UserStorage;
 
 import java.util.Collection;
 import java.util.List;
