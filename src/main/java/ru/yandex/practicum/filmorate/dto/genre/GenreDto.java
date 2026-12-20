@@ -7,7 +7,10 @@ import lombok.ToString;
 import ru.yandex.practicum.filmorate.model.Genre;
 
 /**
- * DTO для передачи информации о жанре.
+ * Класс для передачи информации о жанре фильма.
+ *
+ * <p>Используется в запросах на создание и обновление фильма
+ * для указания жанров.</p>
  *
  * @see Genre
  */
@@ -20,6 +23,8 @@ public class GenreDto {
      * Уникальный идентификатор жанра.
      */
     private Long id;
-
+    /**
+     * Название жанра.
+     */
     private String name;
 }
