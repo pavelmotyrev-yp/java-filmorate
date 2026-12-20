@@ -4,13 +4,14 @@ import lombok.*;
 import ru.yandex.practicum.filmorate.dto.film.NewFilmDto;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 /**
  * Сущность фильма.
  *
  * <p>Представляет информацию о фильме, включая название, описание,
- * дату релиза, продолжительность и количество лайков от пользователей.</p>
+ * дату релиза, продолжительность, жанры, рейтинг и количество лайков от пользователей.</p>
  *
  * @see NewFilmDto
  */
@@ -49,4 +50,14 @@ public class Film {
      * Лайки от пользователей. При добавлении лайка от пользователя сохраняется его ID.
      */
     private Set<Long> likes;
+
+    /**
+     * Жанры фильма.
+     */
+    private List<Genre> genre;
+
+    /**
+     * Возрастной рейтинг фильма (MPAA).
+     */
+    private Mpa mpa;
 }

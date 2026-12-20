@@ -7,11 +7,18 @@ import ru.yandex.practicum.filmorate.dto.film.FilmMapper;
 import ru.yandex.practicum.filmorate.dto.film.FilmResponseDto;
 import ru.yandex.practicum.filmorate.dto.film.NewFilmDto;
 import ru.yandex.practicum.filmorate.dto.film.UpdateFilmDto;
+import ru.yandex.practicum.filmorate.dto.genre.GenreDto;
+import ru.yandex.practicum.filmorate.dto.mpa.MpaDto;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.Genre;
+import ru.yandex.practicum.filmorate.model.Mpa;
 import ru.yandex.practicum.filmorate.repository.film.FilmStorage;
+import ru.yandex.practicum.filmorate.repository.genre.GenreStorage;
+import ru.yandex.practicum.filmorate.repository.mpa.MpaStorage;
 import ru.yandex.practicum.filmorate.repository.user.UserStorage;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -22,11 +29,15 @@ import java.util.Optional;
 public class FilmServiceImpl implements FilmService {
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
+    private final MpaStorage mpaStorage;
+    private final GenreStorage genreStorage;
 
     @Override
     public FilmResponseDto save(NewFilmDto newFilmDto) {
         log.info("Создание фильма, name: {}", newFilmDto.getName());
-        Film film = FilmMapper.toFilm(newFilmDto);
+        Mpa mpa = getMpaById(newFilmDto.getMpa());
+        List<Genre> genres = getGenresByIds(newFilmDto.getGenres());
+        Film film = FilmMapper.toFilm(newFilmDto, genres, mpa);
         Film savedFilm = filmStorage.create(film);
         log.info("Фильм сохранен с ID: {}", savedFilm.getId());
         return FilmMapper.toFilmResponseDto(savedFilm);
@@ -37,7 +48,9 @@ public class FilmServiceImpl implements FilmService {
         log.info("Обновление вильма по ID={}", updateFilmDto.getId());
         Optional<Film> filmOptional = filmStorage.get(updateFilmDto.getId());
         Film film = filmOptional.orElseThrow(() -> new NotFoundException("Не найден фильм по ID=" + updateFilmDto.getId()));
-        Film updatedFilm = FilmMapper.toFilm(film, updateFilmDto);
+        Mpa mpa = updateFilmDto.getMpa() == null ? null : getMpaById(updateFilmDto.getMpa());
+        List<Genre> genres = updateFilmDto.getGenres() == null ? null : getGenresByIds(updateFilmDto.getGenres());
+        Film updatedFilm = FilmMapper.toFilm(film, updateFilmDto, genres, mpa);
         Film savedFilm = filmStorage.update(updatedFilm.getId(), updatedFilm);
         log.info("Фильм обновлен по ID: {}", savedFilm.getId());
         return FilmMapper.toFilmResponseDto(savedFilm);
@@ -99,6 +112,28 @@ public class FilmServiceImpl implements FilmService {
     private void checkUserId(long userId) {
         if (!userStorage.isExist(userId)) {
             throw new NotFoundException("Фильм не найден по ID=" + userId);
+        }
+    }
+
+    private Mpa getMpaById(MpaDto mpa) {
+        if (mpa == null) {
+            throw new NotFoundException("рейтинг фильма должен быть указан");
+        } else {
+            Optional<Mpa> optionalMpa = mpaStorage.getById(mpa.getId());
+            return optionalMpa.orElseThrow(() -> new NotFoundException("не найден рейтинг по ID: " + mpa.getId()));
+        }
+    }
+
+    private List<Genre> getGenresByIds(List<GenreDto> genresDto) {
+        if (genresDto == null) {
+            return new ArrayList<>();
+        } else {
+            List<Long> genresId = genresDto.stream().map(GenreDto::getId).toList();
+            List<Genre> genres = genreStorage.getByIds(genresId);
+            if (genres.isEmpty()) {
+                throw new NotFoundException("жанр не найден");
+            }
+            return genres;
         }
     }
 }
