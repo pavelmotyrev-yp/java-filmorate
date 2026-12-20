@@ -8,9 +8,10 @@ import java.util.List;
 @UtilityClass
 public class GenreMapper {
     public static List<GenreDto> toDto(List<Genre> genres) {
-        return genres.stream().map(Genre::getId).map(id -> {
+        return genres.stream().map(genre -> {
             GenreDto genreDto = new GenreDto();
-            genreDto.setId(id);
+            genreDto.setId(genre.getId());
+            genreDto.setName(genre.getName());
             return genreDto;
         }).toList();
 

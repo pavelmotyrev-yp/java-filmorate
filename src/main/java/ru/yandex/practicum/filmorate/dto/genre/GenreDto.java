@@ -20,4 +20,6 @@ public class GenreDto {
      * Уникальный идентификатор жанра.
      */
     private Long id;
+
+    private String name;
 }
