@@ -6,7 +6,7 @@
 
 Filmorate — REST API сервис для хранения и управления информацией о фильмах и пользователях. Позволяет:
 
-- Управлять каталогом фильмов (создание, обновление, просмотр, удаление)
+- Управлять каталогом фильмов (создание, обновление, просмотр)
 - Управлять пользователями (регистрация, обновление, просмотр профилей)
 - Добавлять пользователей в друзья
 - Ставить лайки фильмам
@@ -16,7 +16,7 @@ Filmorate — REST API сервис для хранения и управлен�
 
 - **Java 21**
 - **Spring Boot 3.5.12**
-- **Spring Data JPA** — работа с БД
+- **Spring JDBC (JdbcTemplate)** — работа с БД
 - **Hibernate Validator** — валидация DTO
 - **H2 Database** — встроенная база данных
 - **Logbook** — логирование HTTP-запросов/ответов
@@ -25,7 +25,7 @@ Filmorate — REST API сервис для хранения и управлен�
 
 ## ER-диаграмма
 
-![ER-диаграмма](ERdiagram.svg)
+![ER-диаграмма](erdiagram.svg)
 
 ## Структура проекта
 
@@ -34,8 +34,8 @@ src/main/java/ru/yandex/practicum/filmorate/
 ├── controller/     # REST-контроллеры
 ├── dto/            # DTO для запросов/ответов
 ├── exception/      # Обработка исключений
-├── model/          # Сущности и DTO
-├── repository/     # DAO-слои
+├── model/          # Сущности
+├── repository/     # DAO-слои (JdbcTemplate)
 ├── service/        # Бизнес-логика
 └── validator/      # Валидация
 ```
@@ -54,6 +54,8 @@ mvn spring-boot:run
 |----------|----------|----------|
 | `spring.datasource.url` | `jdbc:h2:file:./db/filmorate` | Путь к H2 БД |
 | `spring.datasource.driverClassName` | `org.h2.Driver` | Драйвер H2 |
+| `spring.datasource.username` | `sa` | Имя пользователя |
+| `spring.datasource.password` | `password` | Пароль |
 | `spring.sql.init.mode` | `ALWAYS` | Инициализация схемы из SQL-файлов |
 | `logging.level.org.zalando.logbook` | `TRACE` | Уровень логирования HTTP |
 
@@ -65,9 +67,8 @@ mvn spring-boot:run
 |-------|----------|----------|
 | POST | `/users` | Создать пользователя |
 | PUT | `/users` | Обновить пользователя |
-| DELETE | `/users/{id}` | Удалить пользователя |
-| GET | `/users/{id}` | Получить пользователя |
 | GET | `/users` | Получить список пользователей |
+| GET | `/users/{id}` | Получить пользователя |
 
 ### Фильмы (Films)
 
@@ -75,26 +76,39 @@ mvn spring-boot:run
 |-------|----------|----------|
 | POST | `/films` | Создать фильм |
 | PUT | `/films` | Обновить фильм |
-| DELETE | `/films/{id}` | Удалить фильм |
-| GET | `/films/{id}` | Получить фильм |
 | GET | `/films` | Получить список фильмов |
+| GET | `/films/{id}` | Получить фильм |
+| GET | `/films/popular` | Получить популярные фильмы |
 
 ### Друзья (Friends)
 
 | Метод | Endpoint | Описание |
 |-------|----------|----------|
-| POST | `/users/{id}/friends/{friendId}` | Добавить в друзья |
+| PUT | `/users/{id}/friends/{friendId}` | Добавить в друзья |
 | DELETE | `/users/{id}/friends/{friendId}` | Удалить из друзей |
-| GET | `/users/{id}/friends` | Список друзей |
-| GET | `/users/{id}/friends/common/{otherUserId}` | Общие друзья |
+| GET | `/users/{id}/friends` | Список друзей пользователя |
+| GET | `/users/{id}/friends/common/{otherId}` | Общие друзья |
 
 ### Лайки (Likes)
 
 | Метод | Endpoint | Описание |
 |-------|----------|----------|
-| POST | `/users/{userId}/films/{filmId}` | Поставить лайк |
-| DELETE | `/users/{userId}/films/{filmId}` | Убрать лайк |
-| GET | `/users/{userId}/films` | Фильмы пользователя (с лайками) |
+| PUT | `/films/{id}/like/{userId}` | Поставить лайк |
+| DELETE | `/films/{id}/like/{userId}` | Убрать лайк |
+
+### Жанры (Genres)
+
+| Метод | Endpoint | Описание |
+|-------|----------|----------|
+| GET | `/genres` | Получить список всех жанров |
+| GET | `/genres/{id}` | Получить жанр по ID |
+
+### Рейтинги (MPA)
+
+| Метод | Endpoint | Описание |
+|-------|----------|----------|
+| GET | `/mpa` | Получить список всех рейтингов |
+| GET | `/mpa/{id}` | Получить рейтинг по ID |
 
 ## Тестирование
 
