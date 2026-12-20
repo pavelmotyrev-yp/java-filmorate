@@ -12,19 +12,17 @@ import java.util.Optional;
 @Repository
 @Primary
 public class MpaDbStorage extends BaseRepository<Mpa> implements MpaStorage {
-    private static final String GET_BY_ID_QUERY = "SELECT * FROM mpas WHERE id = ?";
-    private static final String GET_ALL_QUERY = "SELECT * FROM mpas";
-
-
     public MpaDbStorage(JdbcTemplate jdbcTemplate, MpaRowMapper rowMapper) {
         super(jdbcTemplate, rowMapper);
     }
 
     public Optional<Mpa> getById(long mpaId) {
-        return getObject(GET_BY_ID_QUERY, mpaId);
+        String query = "SELECT * FROM mpas WHERE id = ?";
+        return getObject(query, mpaId);
     }
 
     public List<Mpa> getAll() {
-        return getObjects(GET_ALL_QUERY);
+        String query = "SELECT * FROM mpas";
+        return getObjects(query);
     }
 }
