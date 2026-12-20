@@ -4,6 +4,7 @@ import lombok.*;
 import ru.yandex.practicum.filmorate.dto.film.NewFilmDto;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -53,7 +54,7 @@ public class Film {
     /**
      * Жанры фильма.
      */
-    private Set<Genre> genre;
+    private List<Genre> genre;
 
     /**
      * Возрастной рейтинг фильма (MPAA).

@@ -1,4 +1,4 @@
-package ru.yandex.practicum.filmorate.repository.film;
+package ru.yandex.practicum.filmorate.repository;
 
 import ru.yandex.practicum.filmorate.model.Film;
 
@@ -23,7 +23,7 @@ public interface FilmStorage {
     /**
      * Обновляет данные существующего фильма.
      *
-     * @param id идентификатор фильма для обновления
+     * @param id   идентификатор фильма для обновления
      * @param film новые данные фильма
      * @return обновлённый фильм
      */

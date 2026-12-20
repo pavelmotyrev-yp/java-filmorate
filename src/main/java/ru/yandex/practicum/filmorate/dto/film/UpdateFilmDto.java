@@ -5,13 +5,17 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
+import ru.yandex.practicum.filmorate.dto.genre.GenreDto;
+import ru.yandex.practicum.filmorate.dto.mpa.MpaDto;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.validator.ValidReleaseDate;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * DTO для обновления информации о фильме.
@@ -24,7 +28,8 @@ import java.time.LocalDate;
  */
 @Getter
 @Setter
-@NoArgsConstructor
+@EqualsAndHashCode
+@ToString
 public class UpdateFilmDto {
     /**
      * Идентификатор фильма. Не может быть null и должен быть положительным.
@@ -60,4 +65,16 @@ public class UpdateFilmDto {
      */
     @Positive(message = "продолжительность фильма должна быть положительным числом")
     private Long duration;
+
+    /**
+     * Новый возрастной рейтинг фильма (MPAA).
+     * Может быть null.
+     */
+    private MpaDto mpa;
+
+    /**
+     * Новые жанры фильма.
+     * Может быть null.
+     */
+    private List<GenreDto> genres;
 }

@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.repository.BaseRepository;
+import ru.yandex.practicum.filmorate.repository.GenreStorage;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,10 +13,10 @@ import java.util.stream.Collectors;
 
 @Repository
 @Primary
-public class GenreDbStorage extends BaseRepository {
-    private static final String GET_BY_ID_QUERY = "SELECT * FROM genre WHERE id = ?";
-    private static final String GET_BY_MANY_ID_QUERY = "SELECT * FROM genre WHERE id IN (%s)";
-    private static final String GET_ALL_QUERY = "SELECT * FROM genre";
+public class GenreDbStorage extends BaseRepository<Genre> implements GenreStorage {
+    private static final String GET_BY_ID_QUERY = "SELECT * FROM genres WHERE id = ?";
+    private static final String GET_BY_MANY_ID_QUERY = "SELECT * FROM genres WHERE id IN (%s)";
+    private static final String GET_ALL_QUERY = "SELECT * FROM genres";
 
     public GenreDbStorage(JdbcTemplate jdbcTemplate, GenreRowMapper rowMapper) {
         super(jdbcTemplate, rowMapper);
@@ -34,6 +35,7 @@ public class GenreDbStorage extends BaseRepository {
                 .map(id -> "?")
                 .collect(Collectors.joining(","));
         String query = String.format(GET_BY_MANY_ID_QUERY, placeholders);
+        System.out.println(query);
         return getObjects(query, listGenreId.toArray());
     }
 }
