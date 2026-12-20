@@ -8,6 +8,7 @@ public class MpaMapper {
     public static MpaDto toDto(Mpa mpa) {
         MpaDto mpaDto = new MpaDto();
         mpaDto.setId(mpa.getId());
+        mpaDto.setName(mpa.getName());
         return mpaDto;
     }
 }

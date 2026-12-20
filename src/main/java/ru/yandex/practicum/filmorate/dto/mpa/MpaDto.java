@@ -6,7 +6,10 @@ import lombok.Setter;
 import lombok.ToString;
 
 /**
- * DTO для передачи информации о возрастном рейтинге фильма (MPAA).
+ * Класс для передачи информации о возрастном рейтинге фильма.
+ *
+ * <p>Используется в запросах на создание и обновление фильма
+ * для указания рейтинга (MPAA).</p>
  *
  * @see ru.yandex.practicum.filmorate.model.Mpa
  */
@@ -16,7 +19,11 @@ import lombok.ToString;
 @ToString
 public class MpaDto {
     /**
-     * Уникальный идентификатор рейтинга.
+     * Уникальный идентификатор возрастного рейтинга (MPAA).
      */
     private Long id;
+    /**
+     * Название возрастного рейтинга.
+     */
+    private String name;
 }
