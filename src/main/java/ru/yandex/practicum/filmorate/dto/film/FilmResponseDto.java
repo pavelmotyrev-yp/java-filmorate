@@ -1,8 +1,11 @@
 package ru.yandex.practicum.filmorate.dto.film;
 
 import lombok.*;
+import ru.yandex.practicum.filmorate.dto.genre.GenreDto;
+import ru.yandex.practicum.filmorate.dto.mpa.MpaDto;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * DTO для ответа по фильму.
@@ -10,9 +13,9 @@ import java.time.LocalDate;
  */
 @Getter
 @Setter
+@Builder
 @EqualsAndHashCode
 @ToString
-@Builder
 public class FilmResponseDto {
 
     /**
@@ -39,4 +42,14 @@ public class FilmResponseDto {
      * Длительность фильма в минутах.
      */
     private Long duration;
+
+    /**
+     * Возрастной рейтинг фильма (MPAA).
+     */
+    private MpaDto mpa;
+
+    /**
+     * Жанры фильма.
+     */
+    private List<GenreDto> genres;
 }
