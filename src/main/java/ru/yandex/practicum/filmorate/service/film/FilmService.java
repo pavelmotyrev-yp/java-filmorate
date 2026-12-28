@@ -47,6 +47,16 @@ public interface FilmService {
     FilmResponseDto getById(long filmId);
 
     /**
+     * Возвращает фильмы, которые понравились обоим пользователям, по убыванию общего числа лайков.
+     *
+     * @param userId идентификатор первого пользователя
+     * @param friendId идентификатор второго пользователя
+     * @return список общих фильмов
+     * @throws NotFoundException если один из пользователей не найден
+     */
+    List<FilmResponseDto> getCommonFilms(long userId, long friendId);
+
+    /**
      * Добавляет лайк фильму от пользователя.
      *
      * @param filmId идентификатор фильма
