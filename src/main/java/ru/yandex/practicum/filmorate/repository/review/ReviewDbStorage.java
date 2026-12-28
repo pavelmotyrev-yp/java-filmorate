@@ -85,4 +85,10 @@ public class ReviewDbStorage extends BaseRepository<Review> implements ReviewSto
                 like.getReviewId(),
                 like.getUserId());
     }
+
+    @Override
+    public boolean isExist(long reviewId) {
+        String query = "SELECT EXISTS (SELECT 1 FROM reviews WHERE id = ?)";
+        return isObjectExist(query, reviewId);
+    }
 }

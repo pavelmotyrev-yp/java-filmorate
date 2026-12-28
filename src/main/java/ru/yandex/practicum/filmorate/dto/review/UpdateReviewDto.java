@@ -37,7 +37,7 @@ public class UpdateReviewDto {
     /**
      * Флаг полярности отзыва. Может быть null.
      */
-    private boolean isPositive;
+    private Boolean isPositive;
 
     /**
      * Идентификатор пользователя. Обязателен.

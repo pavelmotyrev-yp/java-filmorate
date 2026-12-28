@@ -70,4 +70,12 @@ public interface ReviewStorage {
      * @param like лайк для удаления
      */
     void removeLike(ReviewLike like);
+
+    /**
+     * Проверяет существование отзыва по идентификатору.
+     *
+     * @param reviewId идентификатор отзыва
+     * @return true, если отзыв существует
+     */
+    boolean isExist(long reviewId);
 }
