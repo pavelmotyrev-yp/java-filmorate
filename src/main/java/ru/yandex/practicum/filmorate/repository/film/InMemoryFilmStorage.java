@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.repository.film;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
+
 import java.util.*;
 
 @Component
@@ -63,7 +64,7 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .orElse(0L);
         return ++currentMaxId;
     }
-    
+
     @Override
     public List<Film> getFilmsByDirector(long directorId,
                                          DirectorFilmSort sortBy) {
