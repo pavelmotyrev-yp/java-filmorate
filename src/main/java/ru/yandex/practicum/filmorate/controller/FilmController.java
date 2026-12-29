@@ -44,6 +44,12 @@ public class FilmController {
         return ResponseEntity.status(HttpStatus.OK).body(film);
     }
 
+    @GetMapping("/common")
+    public ResponseEntity<List<FilmResponseDto>> getCommonFilms(@RequestParam long userId,
+                                                               @RequestParam long friendId) {
+        return ResponseEntity.ok(filmService.getCommonFilms(userId, friendId));
+    }
+
     @PutMapping("/{id}/like/{userId}")
     public ResponseEntity<Void> addLike(@PathVariable long id,
                                         @PathVariable long userId) {

@@ -126,6 +126,29 @@ public class FilmDbStorage extends BaseRepository<Film>
     }
 
     @Override
+    public List<Film> getCommonFilms(long userId, long friendId) {
+        String query = """
+                SELECT f.*, m.name AS mpa_name, GROUP_CONCAT(fl.user_id) AS likes,
+                       (SELECT GROUP_CONCAT(fg.genre_id ORDER BY fg.genre_id)
+                        FROM film_genres fg WHERE fg.film_id = f.id) AS genre_ids,
+                       (SELECT GROUP_CONCAT(g.name ORDER BY g.id)
+                        FROM film_genres fg JOIN genres g ON g.id = fg.genre_id
+                        WHERE fg.film_id = f.id) AS genre_names
+                FROM films f
+                JOIN mpas m ON m.id = f.mpa_id
+                JOIN film_likes fl ON fl.film_id = f.id
+                WHERE f.id IN (
+                    SELECT film_id FROM film_likes WHERE user_id = ?
+                    INTERSECT
+                    SELECT film_id FROM film_likes WHERE user_id = ?
+                )
+                GROUP BY f.id, m.name
+                ORDER BY COUNT(*) DESC, f.id
+                """;
+        return getObjects(query, userId, friendId);
+    }
+
+    @Override
     public boolean isExist(long id) {
         String query =
                 "SELECT EXISTS (SELECT 1 FROM films WHERE id = ?)";

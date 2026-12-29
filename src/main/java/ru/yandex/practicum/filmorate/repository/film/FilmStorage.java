@@ -47,6 +47,15 @@ public interface FilmStorage {
     Collection<Film> getAll();
 
     /**
+     * Находит фильмы, которым оба пользователя поставили лайк.
+     *
+     * @param userId идентификатор первого пользователя
+     * @param friendId идентификатор второго пользователя
+     * @return общие фильмы по убыванию популярности, при равенстве лайков по возрастанию ID
+     */
+    List<Film> getCommonFilms(long userId, long friendId);
+
+    /**
      * Проверяет существование фильма по идентификатору.
      *
      * @param id идентификатор фильма
