@@ -159,6 +159,7 @@ public class FilmServiceImpl implements FilmService {
             return genres;
         }
     }
+
     private List<Director> getDirectorsByIds(
             List<DirectorDto> directorsDto) {
 
