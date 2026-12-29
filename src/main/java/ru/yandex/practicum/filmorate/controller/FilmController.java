@@ -63,4 +63,14 @@ public class FilmController {
         List<FilmResponseDto> popularFilms = filmService.getMostPopular(count);
         return ResponseEntity.status(HttpStatus.OK).body(popularFilms);
     }
+
+    @GetMapping("/director/{directorId}")
+    public ResponseEntity<List<FilmResponseDto>> getFilmsByDirector(
+            @PathVariable long directorId,
+            @RequestParam(required = false) String sortBy) {
+
+        return ResponseEntity.ok(
+                filmService.getFilmsByDirector(directorId, sortBy)
+        );
+    }
 }

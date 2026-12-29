@@ -17,7 +17,15 @@ import ru.yandex.practicum.filmorate.repository.film.FilmStorage;
 import ru.yandex.practicum.filmorate.repository.genre.GenreStorage;
 import ru.yandex.practicum.filmorate.repository.mpa.MpaStorage;
 import ru.yandex.practicum.filmorate.repository.user.UserStorage;
+import org.springframework.transaction.annotation.Transactional;
+import ru.yandex.practicum.filmorate.dto.director.DirectorDto;
+import ru.yandex.practicum.filmorate.exception.BadRequestException;
+import ru.yandex.practicum.filmorate.model.Director;
+import ru.yandex.practicum.filmorate.repository.director.DirectorStorage;
+import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
 
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -31,26 +39,41 @@ public class FilmServiceImpl implements FilmService {
     private final UserStorage userStorage;
     private final MpaStorage mpaStorage;
     private final GenreStorage genreStorage;
+    private final DirectorStorage directorStorage;
 
     @Override
+    @Transactional
     public FilmResponseDto save(NewFilmDto newFilmDto) {
         log.info("Создание фильма, name: {}", newFilmDto.getName());
         Mpa mpa = getMpaById(newFilmDto.getMpa());
         List<Genre> genres = getGenresByIds(newFilmDto.getGenres());
-        Film film = FilmMapper.toFilm(newFilmDto, genres, mpa);
+        List<Director> directors = getDirectorsByIds(
+                newFilmDto.getDirectors()
+        );
+
+        Film film = FilmMapper.toFilm(
+                newFilmDto, genres, mpa, directors
+        );
         Film savedFilm = filmStorage.create(film);
         log.info("Фильм сохранен с ID: {}", savedFilm.getId());
         return FilmMapper.toFilmResponseDto(savedFilm);
     }
 
     @Override
+    @Transactional
     public FilmResponseDto update(UpdateFilmDto updateFilmDto) {
         log.info("Обновление вильма по ID={}", updateFilmDto.getId());
         Optional<Film> filmOptional = filmStorage.get(updateFilmDto.getId());
         Film film = filmOptional.orElseThrow(() -> new NotFoundException("Не найден фильм по ID=" + updateFilmDto.getId()));
         Mpa mpa = updateFilmDto.getMpa() == null ? null : getMpaById(updateFilmDto.getMpa());
         List<Genre> genres = updateFilmDto.getGenres() == null ? null : getGenresByIds(updateFilmDto.getGenres());
-        Film updatedFilm = FilmMapper.toFilm(film, updateFilmDto, genres, mpa);
+        List<Director> directors = updateFilmDto.getDirectors() == null
+                ? null
+                : getDirectorsByIds(updateFilmDto.getDirectors());
+
+        Film updatedFilm = FilmMapper.toFilm(
+                film, updateFilmDto, genres, mpa, directors
+        );
         Film savedFilm = filmStorage.update(updatedFilm.getId(), updatedFilm);
         log.info("Фильм обновлен по ID: {}", savedFilm.getId());
         return FilmMapper.toFilmResponseDto(savedFilm);
@@ -125,7 +148,7 @@ public class FilmServiceImpl implements FilmService {
     }
 
     private List<Genre> getGenresByIds(List<GenreDto> genresDto) {
-        if (genresDto == null) {
+        if (genresDto == null || genresDto.isEmpty()) {
             return new ArrayList<>();
         } else {
             List<Long> genresId = genresDto.stream().map(GenreDto::getId).toList();
@@ -135,5 +158,56 @@ public class FilmServiceImpl implements FilmService {
             }
             return genres;
         }
+    }
+    private List<Director> getDirectorsByIds(
+            List<DirectorDto> directorsDto) {
+
+        if (directorsDto == null || directorsDto.isEmpty()) {
+            return List.of();
+        }
+
+        Set<Long> ids = new TreeSet<>();
+
+        for (DirectorDto dto : directorsDto) {
+            if (dto == null || dto.getId() == null || dto.getId() <= 0) {
+                throw new BadRequestException(
+                        "Укажите положительный ID каждого режиссёра"
+                );
+            }
+
+            ids.add(dto.getId());
+        }
+
+        return ids.stream()
+                .map(id -> directorStorage.getById(id)
+                        .orElseThrow(() -> new NotFoundException(
+                                "Режиссёр не найден по ID=" + id)))
+                .toList();
+    }
+
+    @Override
+    public List<FilmResponseDto> getFilmsByDirector(long directorId,
+                                                    String sortBy) {
+
+        DirectorFilmSort sort = switch (sortBy == null ? "" : sortBy) {
+
+            case "year" -> DirectorFilmSort.YEAR;
+
+            case "likes" -> DirectorFilmSort.LIKES;
+
+            default -> throw new BadRequestException(
+                    "Параметр sortBy должен быть year или likes"
+            );
+        };
+
+        directorStorage.getById(directorId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Режиссёр не найден по ID=" + directorId
+                ));
+
+        return filmStorage.getFilmsByDirector(directorId, sort)
+                .stream()
+                .map(FilmMapper::toFilmResponseDto)
+                .toList();
     }
 }

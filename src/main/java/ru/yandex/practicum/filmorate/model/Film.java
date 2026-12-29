@@ -6,6 +6,7 @@ import ru.yandex.practicum.filmorate.dto.film.NewFilmDto;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import java.util.ArrayList;
 
 /**
  * Сущность фильма.
@@ -60,4 +61,8 @@ public class Film {
      * Возрастной рейтинг фильма (MPAA).
      */
     private Mpa mpa;
+
+    @Builder.Default
+    private List<Director> directors = new ArrayList<>();
+
 }

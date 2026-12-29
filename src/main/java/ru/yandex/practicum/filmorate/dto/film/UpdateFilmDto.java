@@ -13,7 +13,8 @@ import ru.yandex.practicum.filmorate.dto.genre.GenreDto;
 import ru.yandex.practicum.filmorate.dto.mpa.MpaDto;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.validator.ValidReleaseDate;
-
+import com.fasterxml.jackson.annotation.JsonAlias;
+import ru.yandex.practicum.filmorate.dto.director.DirectorDto;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -77,4 +78,7 @@ public class UpdateFilmDto {
      * Может быть null.
      */
     private List<GenreDto> genres;
+
+    @JsonAlias("director")
+    private List<DirectorDto> directors;
 }
