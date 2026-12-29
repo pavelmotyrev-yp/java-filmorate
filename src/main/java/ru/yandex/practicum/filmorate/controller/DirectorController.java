@@ -6,9 +6,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.director.DirectorDto;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.service.director.DirectorService;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/directors")
@@ -30,7 +32,6 @@ public class DirectorController {
     @PostMapping
     public ResponseEntity<DirectorDto> create(
             @RequestBody @Valid DirectorDto director) {
-
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(directorService.create(director));
     }
@@ -38,14 +39,19 @@ public class DirectorController {
     @PutMapping
     public DirectorDto update(
             @RequestBody @Valid DirectorDto director) {
-
         return directorService.update(director);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
         directorService.delete(id);
-
         return ResponseEntity.ok().build();
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNotFoundException(
+            NotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", e.getMessage()));
     }
 }
