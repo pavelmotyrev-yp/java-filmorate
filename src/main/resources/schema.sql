@@ -30,15 +30,15 @@ CREATE TABLE IF NOT EXISTS film_likes (
     user_id INT NOT NULL,
     film_id INT NOT NULL,
     PRIMARY KEY (user_id, film_id),
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (film_id) REFERENCES films(id)
-);
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (film_id) REFERENCES films(id) ON DELETE CASCADE
+    );
 
 CREATE TABLE IF NOT EXISTS film_genres (
     film_id INT NOT NULL,
     genre_id INT NOT NULL,
     PRIMARY KEY (film_id, genre_id),
-    FOREIGN KEY (film_id) REFERENCES films(id),
+    FOREIGN KEY (film_id) REFERENCES films(id) ON DELETE CASCADE,
     FOREIGN KEY (genre_id) REFERENCES genres(id)
 );
 
@@ -46,6 +46,6 @@ CREATE TABLE IF NOT EXISTS user_friends (
     user_id INT NOT NULL,
     friend_id INT NOT NULL,
     PRIMARY KEY (user_id, friend_id),
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (friend_id) REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE
 );

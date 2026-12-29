@@ -85,4 +85,12 @@ public interface UserService {
      * @throws NotFoundException если пользователь не найден
      */
     List<UserResponseDto> getUserFriends(long id);
+
+    /**
+     * Удаляет пользователя по идентификатору.
+     *
+     * @param userId идентификатор пользователя
+     * @throws NotFoundException если пользователь не найден
+     */
+    void delete(long userId);
 }

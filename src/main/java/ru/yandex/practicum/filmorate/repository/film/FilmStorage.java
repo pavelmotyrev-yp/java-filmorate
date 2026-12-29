@@ -84,4 +84,11 @@ public interface FilmStorage {
      * @return список фильмов, отсортированный по убыванию количества лайков
      */
     List<Film> getMostPopular(long size);
+
+    /**
+     * Удаляет фильм по идентификатору.
+     *
+     * @param id идентификатор фильма
+     */
+    void delete(long id);
 }

@@ -141,4 +141,10 @@ public class FilmDbStorage extends BaseRepository<Film> implements FilmStorage {
                 "LIMIT ?";
         return getObjects(query, size);
     }
+
+    @Override
+    public void delete(long id) {
+        String query = "DELETE FROM films WHERE id = ?";
+        updateObject(query, id);
+    }
 }

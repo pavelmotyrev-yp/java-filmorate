@@ -81,4 +81,12 @@ public interface FilmService {
      * @return список DTO популярных фильмов
      */
     List<FilmResponseDto> getMostPopular(long size);
+
+    /**
+     * Удаляет фильм по идентификатору.
+     *
+     * @param filmId идентификатор фильма
+     * @throws NotFoundException если фильм не найден
+     */
+    void delete(long filmId);
 }

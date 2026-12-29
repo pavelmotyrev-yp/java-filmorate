@@ -73,4 +73,9 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .orElse(0L);
         return ++currentMaxId;
     }
+
+    @Override
+    public void delete(long id) {
+        films.remove(id);
+    }
 }

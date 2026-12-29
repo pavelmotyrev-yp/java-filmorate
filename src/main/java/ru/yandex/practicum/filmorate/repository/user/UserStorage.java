@@ -86,4 +86,11 @@ public interface UserStorage {
      * @return список пользователей, которые имеют данного пользователя в списке друзей
      */
     List<User> getUserFriends(long id);
+
+    /**
+     * Удаляет пользователя по идентификатору.
+     *
+     * @param id идентификатор пользователя
+     */
+    void delete(long id);
 }

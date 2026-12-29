@@ -69,4 +69,10 @@ public class FilmController {
         List<FilmResponseDto> popularFilms = filmService.getMostPopular(count);
         return ResponseEntity.status(HttpStatus.OK).body(popularFilms);
     }
+
+    @DeleteMapping("/{filmId}")
+    public ResponseEntity<Void> delete(@PathVariable long filmId) {
+        filmService.delete(filmId);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
 }

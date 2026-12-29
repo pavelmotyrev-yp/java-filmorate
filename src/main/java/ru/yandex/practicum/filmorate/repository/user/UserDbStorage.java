@@ -90,4 +90,10 @@ public class UserDbStorage extends BaseRepository<User> implements UserStorage {
                 "WHERE user_id = ?)";
         return getObjects(query, id);
     }
+
+    @Override
+    public void delete(long id) {
+        String query = "DELETE FROM users WHERE id = ?";
+        updateObject(query, id);
+    }
 }
