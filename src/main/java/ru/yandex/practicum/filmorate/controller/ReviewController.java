@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,13 +20,13 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     @PostMapping
-    public ResponseEntity<ReviewDto> addReview(NewReviewDto newReviewDto) {
+    public ResponseEntity<ReviewDto> addReview(@RequestBody @Valid NewReviewDto newReviewDto) {
         ReviewDto reviewDto = reviewService.addReview(newReviewDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(reviewDto);
     }
 
     @PutMapping
-    public ResponseEntity<ReviewDto> updateReview(UpdateReviewDto updateReviewDto) {
+    public ResponseEntity<ReviewDto> updateReview(@RequestBody @Valid UpdateReviewDto updateReviewDto) {
         ReviewDto reviewDto = reviewService.updateReview(updateReviewDto);
         return ResponseEntity.status(HttpStatus.OK).body(reviewDto);
     }

@@ -43,16 +43,16 @@ public class UpdateReviewDto {
      * Идентификатор пользователя. Обязателен.
      */
     @NotNull(message = "id пользователя должен быть укзаан")
-    private long userId;
+    private Long userId;
 
     /**
      * Идентификатор фильма. Обязателен.
      */
     @NotNull(message = "id фильма должен быть указан")
-    private long filmId;
+    private Long filmId;
 
     /**
      * Количество полезных лайков. Может быть null.
      */
-    private long useful;
+    private Long useful;
 }

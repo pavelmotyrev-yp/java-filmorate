@@ -64,7 +64,7 @@ public class ReviewDbStorage extends BaseRepository<Review> implements ReviewSto
         if (filmId != null) {
             query += "WHERE r.film_id = ? ";
         }
-        query += "ORDER BY r.id DESC LIMIT ?";
+        query += "ORDER BY r.id ASC LIMIT ?";
         if (filmId != null) {
             return getObjects(query, filmId, size);
         }
@@ -73,7 +73,9 @@ public class ReviewDbStorage extends BaseRepository<Review> implements ReviewSto
 
     @Override
     public void addLike(ReviewLike like) {
-        updateObject("INSERT INTO review_likes (review_id, user_id, is_like) VALUES (?, ?, ?)",
+        String query = "MERGE INTO review_likes (review_id, user_id, is_like) KEY (review_id, user_id) " +
+                "VALUES (?, ?, ?)";
+        updateObject(query,
                 like.getReviewId(),
                 like.getUserId(),
                 like.isLike());

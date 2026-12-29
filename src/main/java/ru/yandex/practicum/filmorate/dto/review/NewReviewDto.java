@@ -3,7 +3,6 @@ package ru.yandex.practicum.filmorate.dto.review;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.*;
 
 /**
@@ -29,19 +28,17 @@ public class NewReviewDto {
      * Полярность отзыва. true — положительный, false — отрицательный.
      */
     @NotNull(message = "Должно быть указано true - если отзыв положительный и false - если нет")
-    private boolean isPositive;
+    private Boolean isPositive;
 
     /**
      * Идентификатор пользователя, создающего отзыв.
      */
     @NotNull(message = "id пользователя должен быть указан")
-    @Positive(message = "id пользователя не может быть отрицательным")
-    private long userId;
+    private Long userId;
 
     /**
      * Идентификатор фильма, о котором пишется отзыв.
      */
     @NotNull(message = "id фильма должен быть указан")
-    @Positive(message = "id фильма не может быть отрицательным")
-    private long filmId;
+    private Long filmId;
 }

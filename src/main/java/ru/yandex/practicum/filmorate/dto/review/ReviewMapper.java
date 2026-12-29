@@ -14,7 +14,7 @@ public class ReviewMapper {
         ReviewDto reviewDto = new ReviewDto();
         reviewDto.setReviewId(review.getId());
         reviewDto.setContent(review.getContent());
-        reviewDto.setPositive(review.isPositive());
+        reviewDto.setIsPositive(review.isPositive());
         reviewDto.setUserId(review.getUserId());
         reviewDto.setFilmId(review.getFilmId());
         reviewDto.setUseful(useful);
@@ -24,7 +24,7 @@ public class ReviewMapper {
     public static Review toReview(NewReviewDto newReviewDto) {
         return Review.builder()
                 .content(newReviewDto.getContent())
-                .isPositive(newReviewDto.isPositive())
+                .isPositive(newReviewDto.getIsPositive())
                 .userId(newReviewDto.getUserId())
                 .filmId(newReviewDto.getFilmId())
                 .likes(new ArrayList<>())

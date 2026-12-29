@@ -28,7 +28,7 @@ public class ReviewDto {
     /**
      * Флаг, указывающий, является ли отзыв положительным.
      */
-    private boolean isPositive;
+    private Boolean isPositive;
     /**
      * Идентификатор пользователя, оставившего отзыв.
      */
