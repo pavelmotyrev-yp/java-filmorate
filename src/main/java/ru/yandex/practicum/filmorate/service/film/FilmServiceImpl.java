@@ -76,6 +76,15 @@ public class FilmServiceImpl implements FilmService {
     }
 
     @Override
+    public List<FilmResponseDto> getCommonFilms(long userId, long friendId) {
+        checkUserId(userId);
+        checkUserId(friendId);
+        return filmStorage.getCommonFilms(userId, friendId).stream()
+                .map(FilmMapper::toFilmResponseDto)
+                .toList();
+    }
+
+    @Override
     public void addLike(long filmId, long userId) {
         log.info("Добавление лайка filmId={} от userId={}", filmId, userId);
         checkUserId(userId);
@@ -111,7 +120,7 @@ public class FilmServiceImpl implements FilmService {
 
     private void checkUserId(long userId) {
         if (!userStorage.isExist(userId)) {
-            throw new NotFoundException("Фильм не найден по ID=" + userId);
+            throw new NotFoundException("Пользователь не найден по ID=" + userId);
         }
     }
 
