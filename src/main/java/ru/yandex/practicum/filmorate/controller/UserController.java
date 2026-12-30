@@ -70,4 +70,10 @@ public class UserController {
         List<UserResponseDto> commonFriendList = userService.getCommonFriend(id, otherId);
         return ResponseEntity.status(HttpStatus.OK).body(commonFriendList);
     }
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> delete(@PathVariable long userId) {
+        userService.delete(userId);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
 }

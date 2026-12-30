@@ -244,4 +244,12 @@ public class FilmServiceImpl implements FilmService {
 
         return genres;
     }
+
+    @Override
+    public void delete(long filmId) {
+        log.info("Удаление фильма по ID={}", filmId);
+        checkFilmId(filmId);
+        filmStorage.delete(filmId);
+        log.info("Фильм удален по ID={}", filmId);
+    }
 }

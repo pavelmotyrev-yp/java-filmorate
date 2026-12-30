@@ -88,6 +88,14 @@ public interface FilmStorage {
     List<Film> getMostPopular(long size);
 
     /**
+     * Удаляет фильм по идентификатору.
+     *
+     * @param id идентификатор фильма
+     */
+    void delete(long id);
+
+
+    /**
      * Возвращает фильмы указанного режиссёра,
      * отсортированные по дате выпуска или количеству лайков.
      *

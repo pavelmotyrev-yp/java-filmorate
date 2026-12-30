@@ -71,4 +71,14 @@ public class InMemoryUserStorage implements UserStorage {
                 .filter(user -> user.getId() != id && user.getFriends().contains(id))
                 .toList();
     }
+
+    @Override
+    public void delete(long id) {
+        users.remove(id);
+        users.values().forEach(user -> {
+            if (user.getFriends() != null) {
+                user.getFriends().remove(id);
+            }
+        });
+    }
 }

@@ -249,4 +249,29 @@ class UserDbStorageTest {
         assertThat(friends).hasSize(1);
         assertThat(friends.get(0).getId()).isEqualTo(created2.getId());
     }
+
+    @Test
+    void delete_shouldRemoveUserAndFriendships() {
+        User user1 = User.builder()
+                .email("user1@test.ru")
+                .login("user1Login")
+                .name("User 1")
+                .birthday(LocalDate.of(2000, 1, 1))
+                .build();
+        User user2 = User.builder()
+                .email("user2@test.ru")
+                .login("user2Login")
+                .name("User 2")
+                .birthday(LocalDate.of(2001, 1, 1))
+                .build();
+
+        User created1 = userDbStorage.create(user1);
+        User created2 = userDbStorage.create(user2);
+        userDbStorage.addFriend(created1.getId(), created2.getId());
+
+        userDbStorage.delete(created2.getId());
+
+        assertThat(userDbStorage.isExist(created2.getId())).isFalse();
+        assertThat(userDbStorage.getUserFriends(created1.getId())).isEmpty();
+    }
 }

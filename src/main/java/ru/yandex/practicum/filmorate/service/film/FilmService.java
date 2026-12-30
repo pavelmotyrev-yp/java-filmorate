@@ -83,4 +83,12 @@ public interface FilmService {
     List<FilmResponseDto> getMostPopular(long size);
 
     List<FilmResponseDto> getFilmsByDirector(long directorId, String sortBy);
+
+    /**
+     * Удаляет фильм по идентификатору.
+     *
+     * @param filmId идентификатор фильма
+     * @throws NotFoundException если фильм не найден
+     */
+    void delete(long filmId);
 }

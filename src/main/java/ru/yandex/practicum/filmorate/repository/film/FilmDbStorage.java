@@ -273,6 +273,13 @@ public class FilmDbStorage extends BaseRepository<Film>
         }
     }
 
+    @Override
+    public void delete(long id) {
+        String query = "DELETE FROM films WHERE id = ?";
+        updateObject(query, id);
+    }
+
+
     private void loadDirectors(List<Film> films) {
 
         if (films.isEmpty()) {

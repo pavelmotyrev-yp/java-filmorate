@@ -107,4 +107,12 @@ public class UserServiceImpl implements UserService {
             throw new NotFoundException("Пользователь не найден по ID=" + userId);
         }
     }
+
+    @Override
+    public void delete(long userId) {
+        log.info("Удаление пользователя по ID={}", userId);
+        checkUser(userId);
+        userStorage.delete(userId);
+        log.info("Пользователь удален по ID={}", userId);
+    }
 }

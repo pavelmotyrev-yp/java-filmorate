@@ -247,4 +247,26 @@ class FilmDbStorageTest {
         assertThat(popular).hasSize(2);
         assertThat(popular.get(0).getId()).isEqualTo(created1.getId());
     }
+
+    @Test
+    void delete_shouldRemoveFilmAndRelatedRecords() {
+        jdbcTemplate.execute("INSERT INTO users (id, email, login, name, birthday) VALUES (1, 'test@test.ru', 'testLogin', 'Test Name', '2000-01-01')");
+        Mpa mpa = new Mpa(1L, "PG-13");
+        List<Genre> genres = List.of(new Genre(1L, "Comedy"));
+        Film film = Film.builder()
+                .name("Film to delete")
+                .description("Desc")
+                .releaseDate(LocalDate.of(2020, 1, 1))
+                .duration(120L)
+                .mpa(mpa)
+                .genre(genres)
+                .build();
+
+        Film created = filmDbStorage.create(film);
+        filmDbStorage.addLike(created.getId(), 1L);
+
+        filmDbStorage.delete(created.getId());
+
+        assertThat(filmDbStorage.isExist(created.getId())).isFalse();
+    }
 }

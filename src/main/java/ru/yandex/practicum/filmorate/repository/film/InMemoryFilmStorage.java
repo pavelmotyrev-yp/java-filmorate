@@ -94,4 +94,9 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .sorted(comparator.thenComparing(Film::getId))
                 .toList();
     }
+
+    @Override
+    public void delete(long id) {
+        films.remove(id);
+    }
 }
