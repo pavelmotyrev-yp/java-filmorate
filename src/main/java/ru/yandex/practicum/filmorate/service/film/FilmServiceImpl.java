@@ -15,6 +15,7 @@ import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.FilmSearchField;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.model.Mpa;
 import ru.yandex.practicum.filmorate.repository.film.FilmStorage;
@@ -25,6 +26,7 @@ import ru.yandex.practicum.filmorate.service.director.DirectorService;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -178,7 +180,6 @@ public class FilmServiceImpl implements FilmService {
     @Override
     public List<FilmResponseDto> getFilmsByDirector(long directorId,
                                                     String sortBy) {
-
         DirectorFilmSort sort = switch (sortBy == null ? "" : sortBy) {
 
             case "year" -> DirectorFilmSort.YEAR;
@@ -193,6 +194,41 @@ public class FilmServiceImpl implements FilmService {
         directorService.getById(directorId);
 
         return filmStorage.getFilmsByDirector(directorId, sort)
+                .stream()
+                .map(FilmMapper::toFilmResponseDto)
+                .toList();
+    }
+
+    @Override
+    public List<FilmResponseDto> search(String query, String by) {
+        if (query == null || query.isBlank()) {
+            throw new BadRequestException(
+                    "Поисковый запрос не должен быть пустым"
+            );
+        }
+
+        if (by == null || by.isBlank()) {
+            throw new BadRequestException(
+                    "Укажите направление поиска"
+            );
+        }
+
+        EnumSet<FilmSearchField> fields =
+                EnumSet.noneOf(FilmSearchField.class);
+
+        for (String field : by.split(",", -1)) {
+            switch (field.trim()) {
+                case "title" -> fields.add(FilmSearchField.TITLE);
+                case "director" -> fields.add(FilmSearchField.DIRECTOR);
+                default -> throw new BadRequestException(
+                        "Допустимые направления поиска: title, director"
+                );
+            }
+        }
+
+        log.info("Поиск фильмов по полям: {}", fields);
+
+        return filmStorage.search(query, fields)
                 .stream()
                 .map(FilmMapper::toFilmResponseDto)
                 .toList();
