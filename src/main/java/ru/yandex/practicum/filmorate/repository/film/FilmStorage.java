@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.repository.film;
 
+import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.Collection;
@@ -8,7 +9,8 @@ import java.util.Optional;
 
 /**
  * Интерфейс хранилища фильмов.
- * Предоставляет методы для CRUD-операций и управления лайками.
+ * Предоставляет методы для CRUD-операций,
+ * управления лайками и получения фильмов режиссёров.
  */
 public interface FilmStorage {
 
@@ -16,14 +18,14 @@ public interface FilmStorage {
      * Создаёт новый фильм и присваивает ему уникальный идентификатор.
      *
      * @param film фильм для создания
-     * @film созданный фильм с присвоенным идентификатором
+     * @return созданный фильм с присвоенным идентификатором
      */
     Film create(Film film);
 
     /**
      * Обновляет данные существующего фильма.
      *
-     * @param id   идентификатор фильма для обновления
+     * @param id идентификатор фильма для обновления
      * @param film новые данные фильма
      * @return обновлённый фильм
      */
@@ -78,10 +80,10 @@ public interface FilmStorage {
     void removeLike(long filmId, long userId);
 
     /**
-     * Возвращает список наиболее популярных фильмов по количеству лайков.
+     * Возвращает список наиболее популярных фильмов.
      *
      * @param size количество возвращаемых фильмов
-     * @return список фильмов, отсортированный по убыванию количества лайков
+     * @return список фильмов по убыванию количества лайков
      */
     List<Film> getMostPopular(long size);
 
@@ -91,4 +93,16 @@ public interface FilmStorage {
      * @param id идентификатор фильма
      */
     void delete(long id);
+}
+
+    /**
+     * Возвращает фильмы указанного режиссёра,
+     * отсортированные по дате выпуска или количеству лайков.
+     *
+     * @param directorId идентификатор режиссёра
+     * @param sortBy критерий сортировки
+     * @return отсортированный список фильмов режиссёра
+     */
+    List<Film> getFilmsByDirector(long directorId,
+                                  DirectorFilmSort sortBy);
 }
