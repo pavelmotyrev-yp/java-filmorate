@@ -81,4 +81,6 @@ public interface FilmService {
      * @return список DTO популярных фильмов
      */
     List<FilmResponseDto> getMostPopular(long size);
+
+    List<FilmResponseDto> getFilmsByDirector(long directorId, String sortBy);
 }

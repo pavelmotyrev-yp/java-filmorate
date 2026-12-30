@@ -1,6 +1,7 @@
 package ru.yandex.practicum.filmorate.repository.film;
 
 import org.springframework.stereotype.Component;
+import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.*;
@@ -72,5 +73,25 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .max()
                 .orElse(0L);
         return ++currentMaxId;
+    }
+
+    @Override
+    public List<Film> getFilmsByDirector(long directorId,
+                                         DirectorFilmSort sortBy) {
+
+        Comparator<Film> comparator = sortBy == DirectorFilmSort.YEAR
+                ? Comparator.comparing(Film::getReleaseDate)
+                : Comparator.comparingInt(
+                (Film film) -> film.getLikes() == null
+                               ? 0 : film.getLikes().size()
+        ).reversed();
+
+        return films.values().stream()
+                .filter(film -> film.getDirectors() != null
+                        && film.getDirectors().stream()
+                        .anyMatch(director ->
+                                Objects.equals(director.getId(), directorId)))
+                .sorted(comparator.thenComparing(Film::getId))
+                .toList();
     }
 }

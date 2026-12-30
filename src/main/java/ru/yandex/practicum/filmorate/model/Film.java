@@ -21,6 +21,7 @@ import java.util.Set;
 @ToString
 @Builder
 public class Film {
+
     /**
      * Уникальный идентификатор фильма.
      */
@@ -60,4 +61,9 @@ public class Film {
      * Возрастной рейтинг фильма (MPAA).
      */
     private Mpa mpa;
+
+    /**
+     * Режиссёры фильма.
+     */
+    private List<Director> directors;
 }
