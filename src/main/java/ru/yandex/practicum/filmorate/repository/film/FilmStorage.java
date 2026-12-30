@@ -2,7 +2,8 @@ package ru.yandex.practicum.filmorate.repository.film;
 
 import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
 import ru.yandex.practicum.filmorate.model.Film;
-
+import ru.yandex.practicum.filmorate.model.FilmSearchField;
+import java.util.Set;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -97,4 +98,12 @@ public interface FilmStorage {
      */
     List<Film> getFilmsByDirector(long directorId,
                                   DirectorFilmSort sortBy);
+    /**
+     * Выполняет поиск фильмов по названию или имени режиссёра.
+     *
+     * @param query текст для поиска
+     * @param fields поля для поиска
+     * @return фильмы, отсортированные по популярности
+     */
+    List<Film> search(String query, Set<FilmSearchField> fields);
 }

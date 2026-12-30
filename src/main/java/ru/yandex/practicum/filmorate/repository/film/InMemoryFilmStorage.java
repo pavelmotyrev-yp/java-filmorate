@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.repository.film;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.FilmSearchField;
 
 import java.util.*;
 
@@ -33,8 +34,10 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public List<Film> getCommonFilms(long userId, long friendId) {
         return films.values().stream()
-                .filter(film -> film.getLikes().contains(userId) && film.getLikes().contains(friendId))
-                .sorted(Comparator.comparingInt((Film film) -> film.getLikes().size())
+                .filter(film -> film.getLikes().contains(userId)
+                        && film.getLikes().contains(friendId))
+                .sorted(Comparator.comparingInt(
+                                (Film film) -> film.getLikes().size())
                         .reversed()
                         .thenComparing(Film::getId))
                 .toList();
@@ -62,7 +65,9 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public List<Film> getMostPopular(long size) {
         return films.values().stream()
-                .sorted(Comparator.comparingInt((Film film) -> film.getLikes().size()).reversed())
+                .sorted(Comparator.comparingInt(
+                                (Film film) -> film.getLikes().size())
+                        .reversed())
                 .limit(size)
                 .toList();
     }
@@ -78,7 +83,6 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public List<Film> getFilmsByDirector(long directorId,
                                          DirectorFilmSort sortBy) {
-
         Comparator<Film> comparator = sortBy == DirectorFilmSort.YEAR
                 ? Comparator.comparing(Film::getReleaseDate)
                 : Comparator.comparingInt(
@@ -92,6 +96,40 @@ public class InMemoryFilmStorage implements FilmStorage {
                         .anyMatch(director ->
                                 Objects.equals(director.getId(), directorId)))
                 .sorted(comparator.thenComparing(Film::getId))
+                .toList();
+    }
+
+    @Override
+    public List<Film> search(String query, Set<FilmSearchField> fields) {
+        String normalizedQuery = query.toLowerCase(Locale.ROOT);
+
+        return films.values().stream()
+                .filter(film -> {
+                    boolean matchesTitle =
+                            fields.contains(FilmSearchField.TITLE)
+                                    && film.getName() != null
+                                    && film.getName()
+                                    .toLowerCase(Locale.ROOT)
+                                    .contains(normalizedQuery);
+
+                    boolean matchesDirector =
+                            fields.contains(FilmSearchField.DIRECTOR)
+                                    && film.getDirectors() != null
+                                    && film.getDirectors().stream()
+                                    .anyMatch(director ->
+                                            director != null
+                                                    && director.getName() != null
+                                                    && director.getName()
+                                                    .toLowerCase(Locale.ROOT)
+                                                    .contains(normalizedQuery));
+
+                    return matchesTitle || matchesDirector;
+                })
+                .sorted(Comparator.comparingInt(
+                                (Film film) -> film.getLikes() == null
+                                        ? 0 : film.getLikes().size())
+                        .reversed()
+                        .thenComparing(Film::getId))
                 .toList();
     }
 }

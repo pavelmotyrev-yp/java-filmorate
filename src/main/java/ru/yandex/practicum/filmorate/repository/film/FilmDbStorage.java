@@ -11,7 +11,8 @@ import ru.yandex.practicum.filmorate.model.DirectorFilmSort;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.repository.BaseRepository;
-
+import ru.yandex.practicum.filmorate.model.FilmSearchField;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -108,6 +109,48 @@ public class FilmDbStorage extends BaseRepository<Film>
         replaceDirectors(id, film.getDirectors());
 
         return film;
+    }
+
+    @Override
+    public List<Film> search(String query, Set<FilmSearchField> fields) {
+        List<String> conditions = new ArrayList<>();
+        List<String> parameters = new ArrayList<>();
+
+        if (fields.contains(FilmSearchField.TITLE)) {
+            conditions.add("LOCATE(LOWER(?), LOWER(f.name)) > 0");
+            parameters.add(query);
+        }
+
+        if (fields.contains(FilmSearchField.DIRECTOR)) {
+            conditions.add("""
+                    EXISTS (
+                        SELECT 1
+                        FROM film_directors fd
+                        JOIN directors d ON d.id = fd.director_id
+                        WHERE fd.film_id = f.id
+                          AND LOCATE(LOWER(?), LOWER(d.name)) > 0
+                    )
+                    """);
+
+            parameters.add(query);
+        }
+
+        if (conditions.isEmpty()) {
+            return List.of();
+        }
+
+        String suffix = "WHERE ("
+                + String.join(" OR ", conditions)
+                + ") "
+                + """
+                ORDER BY (
+                    SELECT COUNT(*)
+                    FROM film_likes fl
+                    WHERE fl.film_id = f.id
+                ) DESC, f.id ASC
+                """;
+
+        return findFilms(suffix, parameters.toArray());
     }
 
     @Override

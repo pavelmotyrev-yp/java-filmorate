@@ -9,8 +9,8 @@ import java.util.List;
 
 /**
  * Сервис для управления фильмами.
- * Предоставляет методы для создания, обновления, получения фильмов
- * и управления лайками.
+ * Предоставляет методы для создания, обновления, получения фильмов,
+ * управления лайками и поиска фильмов.
  */
 public interface FilmService {
 
@@ -47,7 +47,7 @@ public interface FilmService {
     FilmResponseDto getById(long filmId);
 
     /**
-     * Возвращает фильмы, которые понравились обоим пользователям, по убыванию общего числа лайков.
+     * Возвращает фильмы, которые понравились обоим пользователям.
      *
      * @param userId идентификатор первого пользователя
      * @param friendId идентификатор второго пользователя
@@ -75,12 +75,25 @@ public interface FilmService {
     void removeLike(long filmId, long userId);
 
     /**
-     * Возвращает список наиболее популярных фильмов по количеству лайков.
+     * Возвращает список наиболее популярных фильмов.
      *
      * @param size количество возвращаемых фильмов
      * @return список DTO популярных фильмов
      */
     List<FilmResponseDto> getMostPopular(long size);
 
+    /**
+     * Возвращает фильмы режиссёра,
+     * отсортированные по дате выпуска или лайкам.
+     */
     List<FilmResponseDto> getFilmsByDirector(long directorId, String sortBy);
+
+    /**
+     * Выполняет поиск фильмов по названию или имени режиссёра.
+     *
+     * @param query текст поиска
+     * @param by направления поиска
+     * @return список фильмов по популярности
+     */
+    List<FilmResponseDto> search(String query, String by);
 }
