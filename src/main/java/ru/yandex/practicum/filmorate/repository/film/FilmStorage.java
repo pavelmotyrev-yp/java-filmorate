@@ -98,6 +98,7 @@ public interface FilmStorage {
      */
     List<Film> getFilmsByDirector(long directorId,
                                   DirectorFilmSort sortBy);
+
     /**
      * Выполняет поиск фильмов по названию или имени режиссёра.
      *
