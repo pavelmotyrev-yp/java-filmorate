@@ -6,52 +6,54 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.director.DirectorDto;
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
+import ru.yandex.practicum.filmorate.dto.film.FilmResponseDto;
 import ru.yandex.practicum.filmorate.service.director.DirectorService;
+import ru.yandex.practicum.filmorate.service.film.FilmService;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
-@RequestMapping("/directors")
 @RequiredArgsConstructor
 public class DirectorController {
 
     private final DirectorService directorService;
+    private final FilmService filmService;
 
-    @GetMapping
-    public List<DirectorDto> getAll() {
-        return directorService.getAll();
+    @GetMapping("/directors")
+    public ResponseEntity<List<DirectorDto>> getAll() {
+        return ResponseEntity.ok(directorService.getAll());
     }
 
-    @GetMapping("/{id}")
-    public DirectorDto getById(@PathVariable long id) {
-        return directorService.getById(id);
+    @GetMapping("/directors/{id}")
+    public ResponseEntity<DirectorDto> getById(@PathVariable long id) {
+        return ResponseEntity.ok(directorService.getById(id));
     }
 
-    @PostMapping
+    @PostMapping("/directors")
     public ResponseEntity<DirectorDto> create(
             @RequestBody @Valid DirectorDto director) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(directorService.create(director));
     }
 
-    @PutMapping
-    public DirectorDto update(
+    @PutMapping("/directors")
+    public ResponseEntity<DirectorDto> update(
             @RequestBody @Valid DirectorDto director) {
-        return directorService.update(director);
+        return ResponseEntity.ok(directorService.update(director));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/directors/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
         directorService.delete(id);
         return ResponseEntity.ok().build();
     }
 
-    @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleNotFoundException(
-            NotFoundException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", e.getMessage()));
+    @GetMapping("/films/director/{directorId}")
+    public ResponseEntity<List<FilmResponseDto>> getFilmsByDirector(
+            @PathVariable long directorId,
+            @RequestParam(required = false) String sortBy) {
+        return ResponseEntity.ok(
+                filmService.getFilmsByDirector(directorId, sortBy)
+        );
     }
 }

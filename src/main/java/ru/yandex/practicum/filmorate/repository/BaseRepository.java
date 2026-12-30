@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class BaseRepository<T> {
+
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<T> rowMapper;
 
@@ -22,18 +23,26 @@ public class BaseRepository<T> {
         this.rowMapper = rowMapper;
     }
 
+    protected JdbcTemplate getJdbcTemplate() {
+        return jdbcTemplate;
+    }
+
     protected long createObject(String query, Object... args) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(
+                    query, Statement.RETURN_GENERATED_KEYS
+            );
             for (int i = 0; i < args.length; i++) {
                 ps.setObject(i + 1, args[i]);
             }
             return ps;
         }, keyHolder);
+
         if (keyHolder.getKey() == null) {
             throw new InternalServerErrorException("Failed to create user");
         }
+
         return keyHolder.getKey().longValue();
     }
 

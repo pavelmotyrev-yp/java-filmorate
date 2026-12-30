@@ -13,6 +13,8 @@ public interface DirectorStorage {
 
     Optional<Director> getById(long id);
 
+    List<Director> getByIds(List<Long> ids);
+
     List<Director> getAll();
 
     void delete(long id);

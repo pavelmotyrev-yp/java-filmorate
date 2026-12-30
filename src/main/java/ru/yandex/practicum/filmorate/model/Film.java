@@ -6,7 +6,6 @@ import ru.yandex.practicum.filmorate.dto.film.NewFilmDto;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
-import java.util.ArrayList;
 
 /**
  * Сущность фильма.
@@ -22,6 +21,7 @@ import java.util.ArrayList;
 @ToString
 @Builder
 public class Film {
+
     /**
      * Уникальный идентификатор фильма.
      */
@@ -62,7 +62,8 @@ public class Film {
      */
     private Mpa mpa;
 
-    @Builder.Default
-    private List<Director> directors = new ArrayList<>();
-
+    /**
+     * Режиссёры фильма.
+     */
+    private List<Director> directors;
 }

@@ -2,10 +2,11 @@ package ru.yandex.practicum.filmorate.repository.director;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
+import ru.yandex.practicum.filmorate.exception.DirectorNotFoundException;
 import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.repository.BaseRepository;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,35 +14,31 @@ import java.util.Optional;
 public class DirectorDbStorage extends BaseRepository<Director>
         implements DirectorStorage {
 
-    private final JdbcTemplate jdbcTemplate;
-
     public DirectorDbStorage(JdbcTemplate jdbcTemplate,
                              DirectorRowMapper rowMapper) {
         super(jdbcTemplate, rowMapper);
-        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
     public Director create(Director director) {
-        String query = "INSERT INTO directors (name) VALUES (?)";
-
-        long id = createObject(query, director.getName());
+        long id = createObject(
+                "INSERT INTO directors (name) VALUES (?)",
+                director.getName()
+        );
 
         return new Director(id, director.getName());
     }
 
     @Override
     public Director update(Director director) {
-        String query = "UPDATE directors SET name = ? WHERE id = ?";
-
-        int updated = jdbcTemplate.update(
-                query,
+        int updated = getJdbcTemplate().update(
+                "UPDATE directors SET name = ? WHERE id = ?",
                 director.getName(),
                 director.getId()
         );
 
         if (updated == 0) {
-            throw new NotFoundException(
+            throw new DirectorNotFoundException(
                     "Режиссёр не найден по ID=" + director.getId()
             );
         }
@@ -51,28 +48,49 @@ public class DirectorDbStorage extends BaseRepository<Director>
 
     @Override
     public Optional<Director> getById(long id) {
-        String query = "SELECT id, name FROM directors WHERE id = ?";
+        return getObjects(
+                "SELECT id, name FROM directors WHERE id = ?",
+                id
+        ).stream().findFirst();
+    }
 
-        return getObjects(query, id)
-                .stream()
-                .findFirst();
+    @Override
+    public List<Director> getByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+
+        String placeholders = String.join(
+                ", ",
+                Collections.nCopies(ids.size(), "?")
+        );
+
+        String query = """
+                SELECT id, name
+                FROM directors
+                WHERE id IN (%s)
+                ORDER BY id
+                """.formatted(placeholders);
+
+        return getObjects(query, ids.toArray());
     }
 
     @Override
     public List<Director> getAll() {
-        String query = "SELECT id, name FROM directors ORDER BY id";
-
-        return getObjects(query);
+        return getObjects(
+                "SELECT id, name FROM directors ORDER BY id"
+        );
     }
 
     @Override
     public void delete(long id) {
-        String query = "DELETE FROM directors WHERE id = ?";
-
-        int deleted = jdbcTemplate.update(query, id);
+        int deleted = getJdbcTemplate().update(
+                "DELETE FROM directors WHERE id = ?",
+                id
+        );
 
         if (deleted == 0) {
-            throw new NotFoundException(
+            throw new DirectorNotFoundException(
                     "Режиссёр не найден по ID=" + id
             );
         }

@@ -25,12 +25,9 @@ import java.util.Optional;
 public class FilmDbStorage extends BaseRepository<Film>
         implements FilmStorage {
 
-    private final JdbcTemplate jdbcTemplate;
-
     public FilmDbStorage(JdbcTemplate jdbcTemplate,
                          RowMapper<Film> rowMapper) {
         super(jdbcTemplate, rowMapper);
-        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -145,7 +142,11 @@ public class FilmDbStorage extends BaseRepository<Film>
                 GROUP BY f.id, m.name
                 ORDER BY COUNT(*) DESC, f.id
                 """;
-        return getObjects(query, userId, friendId);
+
+        List<Film> films = getObjects(query, userId, friendId);
+        loadDirectors(films);
+
+        return films;
     }
 
     @Override
@@ -298,7 +299,7 @@ public class FilmDbStorage extends BaseRepository<Film>
                 ORDER BY fd.film_id, d.id
                 """.formatted(placeholders);
 
-        jdbcTemplate.query(query, (RowCallbackHandler) rs -> {
+        getJdbcTemplate().query(query, (RowCallbackHandler) rs -> {
 
             Film film = filmsById.get(rs.getLong("film_id"));
 

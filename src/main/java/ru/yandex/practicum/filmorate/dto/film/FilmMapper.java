@@ -1,7 +1,7 @@
 package ru.yandex.practicum.filmorate.dto.film;
 
 import lombok.experimental.UtilityClass;
-import ru.yandex.practicum.filmorate.dto.director.DirectorDto;
+import ru.yandex.practicum.filmorate.dto.director.DirectorMapper;
 import ru.yandex.practicum.filmorate.dto.genre.GenreMapper;
 import ru.yandex.practicum.filmorate.dto.mpa.MpaMapper;
 import ru.yandex.practicum.filmorate.model.Director;
@@ -9,6 +9,7 @@ import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.model.Mpa;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -28,7 +29,9 @@ public class FilmMapper {
                 .likes(new HashSet<>())
                 .mpa(mpa)
                 .genre(genres)
-                .directors(directors)
+                .directors(directors == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>(directors))
                 .build();
     }
 
@@ -83,9 +86,7 @@ public class FilmMapper {
                 .directors(film.getDirectors() == null
                         ? List.of()
                         : film.getDirectors().stream()
-                        .map(director -> new DirectorDto(
-                                director.getId(),
-                                director.getName()))
+                        .map(DirectorMapper::toDto)
                         .toList())
                 .build();
     }
